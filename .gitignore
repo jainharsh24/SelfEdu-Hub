@@ -36,3 +36,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Temporary document extraction
+tmp_docx_extract_1/
