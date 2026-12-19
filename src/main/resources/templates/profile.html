@@ -8,7 +8,39 @@
 <body>
 <div class="page">
     <div th:replace="~{fragments/nav :: nav}"></div>
-    <main class="container profile-page">
+    <main class="container profile-page" th:if="${isGuest == true}">
+        <section class="profile-hero">
+            <div>
+                <p class="dashboard-kicker">Profile</p>
+                <h1>Welcome, Guest</h1>
+                <p class="profile-joined">Sign in to view your milestones, test achievements, and account settings.</p>
+            </div>
+            <aside class="theme-hero-panel profile-hero-panel">
+                <p class="theme-hero-panel-label">Account</p>
+                <p class="theme-hero-panel-note">Log in or create a free account to save your learning progress.</p>
+                <div class="profile-actions">
+                    <a class="primary-btn" th:href="@{/login}">Login</a>
+                    <a class="ghost-btn dashboard-hero-ghost" th:href="@{/register}">Register</a>
+                </div>
+            </aside>
+        </section>
+
+        <section class="card profile-account-actions">
+            <div class="dashboard-section-header">
+                <div>
+                    <p class="dashboard-kicker">Get Started</p>
+                    <h2>Your personal learning space</h2>
+                </div>
+            </div>
+            <p class="muted">Track your best MCQ scores, completed weekly milestones, and personalized roadmaps in one place once you sign in.</p>
+            <div class="profile-actions">
+                <a class="primary-btn" th:href="@{/login}">Login to Account</a>
+                <a class="ghost-btn" th:href="@{/register}">Create Account</a>
+            </div>
+        </section>
+    </main>
+
+    <main class="container profile-page" th:if="${isGuest != true}">
         <section class="profile-hero">
             <div>
                 <p class="dashboard-kicker">Profile</p>

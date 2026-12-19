@@ -28,7 +28,9 @@ public class WeekExplanationService {
         Map<Integer, String> result = new LinkedHashMap<>();
         List<WeekExplanation> stored = weekExplanationRepository.findByRoadmapId(roadmap.getId());
         for (WeekExplanation item : stored) {
-            result.put(item.getWeekNumber(), item.getExplanationText());
+            if (item.getExplanationText() != null && !item.getExplanationText().isBlank()) {
+                result.put(item.getWeekNumber(), item.getExplanationText());
+            }
         }
         return result;
     }
@@ -36,17 +38,20 @@ public class WeekExplanationService {
     @Transactional
     public String generateAndStore(Roadmap roadmap, int weekNumber) {
         Optional<WeekExplanation> existing = weekExplanationRepository.findByRoadmapIdAndWeekNumber(roadmap.getId(), weekNumber);
-        if (existing.isPresent()) {
+        if (existing.isPresent() && existing.get().getExplanationText() != null && !existing.get().getExplanationText().isBlank()) {
             return existing.get().getExplanationText();
         }
         String prompt = buildPrompt(roadmap, weekNumber);
         String explanation = groqService.generateWeekExplanation(prompt);
-        WeekExplanation item = new WeekExplanation();
+        if (explanation == null || explanation.isBlank()) {
+            throw new IllegalStateException("AI returned an empty explanation for Week " + weekNumber + ". Please try again.");
+        }
+        WeekExplanation item = existing.orElseGet(WeekExplanation::new);
         item.setRoadmap(roadmap);
         item.setWeekNumber(weekNumber);
-        item.setExplanationText(explanation);
+        item.setExplanationText(explanation.trim());
         weekExplanationRepository.save(item);
-        return explanation;
+        return item.getExplanationText();
     }
 
     private String buildPrompt(Roadmap roadmap, int weekNumber) {

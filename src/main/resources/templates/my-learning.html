@@ -25,11 +25,28 @@
             </aside>
         </section>
 
+        <p class="muted" th:if="${infoMessage}" th:text="${infoMessage}" style="margin: 0 0 12px;"></p>
+        <p class="error-message" th:if="${errorMessage}" th:text="${errorMessage}" style="margin: 0 0 12px;"></p>
         <section class="grid">
             <div class="empty-state" th:if="${#lists.isEmpty(roadmaps)}">
-                No roadmaps started yet. Generate a roadmap to begin learning.
+                <p th:if="${isGuest == true}">Sign in to view and manage your saved roadmaps, weekly explanations, and next-step suggestions.</p>
+                <p th:if="${isGuest != true}">No roadmaps started yet. Generate a roadmap to begin learning.</p>
+                <div class="preview-actions">
+                    <a class="primary-btn" th:if="${isGuest == true}" th:href="@{/login}">Login to View Roadmaps</a>
+                    <a class="primary-btn" th:if="${isGuest != true}" th:href="@{/generate-roadmap}">Generate Roadmap</a>
+                </div>
             </div>
             <div class="dashboard-card" th:each="roadmap : ${roadmaps}">
+                <div class="global-card-badges" style="margin-bottom: 8px;">
+                    <span class="year-badge"
+                          th:if="${roadmap.yearTag != null and !#strings.isEmpty(roadmap.yearTag)}"
+                          th:classappend="${roadmap.yearTag == '4th Year'} ? 'year-badge-fourth' : 'year-badge-third'"
+                          th:text="${roadmap.yearTag}">3rd Year</span>
+                    <span class="sem-badge"
+                          th:if="${roadmap.semesterTag != null and !#strings.isEmpty(roadmap.semesterTag)}"
+                          th:text="${roadmap.semesterTag}">Sem VII</span>
+                    <span class="sem-badge" th:if="${roadmap.sourceRoadmapId != null}">From Global</span>
+                </div>
                 <h3 th:text="${roadmap.fieldName}">Field</h3>
                 <p>Level: <span th:text="${roadmap.level}">BEGINNER</span></p>
                 <p>Duration: <span th:text="${roadmap.durationMonths}">0</span> months</p>

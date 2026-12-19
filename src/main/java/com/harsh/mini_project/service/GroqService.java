@@ -78,7 +78,7 @@ public class GroqService {
         Map<String, Object> body = new HashMap<>();
         body.put("model", groqProperties.getModel());
         body.put("temperature", 0.2);
-        body.put("max_tokens", 2048);
+        body.put("max_tokens", 4096);
         body.put("messages", List.of(
                 Map.of("role", "system", "content", systemPrompt),
                 Map.of("role", "user", "content", userPrompt)
@@ -112,30 +112,42 @@ public class GroqService {
         Map<String, Object> body = new HashMap<>();
         body.put("model", groqProperties.getModel());
         body.put("temperature", 0.3);
-        body.put("max_tokens", 800);
+        body.put("max_tokens", 2500);
         body.put("messages", List.of(
                 Map.of("role", "system", "content", "You are a helpful study assistant. Return plain text only."),
                 Map.of("role", "user", "content", prompt)
         ));
 
-        String response = groqWebClient.post()
-                .uri("/chat/completions")
-                .header("Authorization", "Bearer " + groqProperties.getApiKey())
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(body)
-                .exchangeToMono(result -> {
-                    if (result.statusCode().is2xxSuccessful()) {
-                        return result.bodyToMono(String.class);
-                    }
-                    return result.bodyToMono(String.class)
-                            .defaultIfEmpty("")
-                            .flatMap(payload -> Mono.error(new IllegalStateException(
-                                    "Groq API error: HTTP " + result.statusCode().value() + " " + payload
-                            )));
-                })
-                .block();
-
-        return extractContent(response);
+        IllegalStateException lastError = null;
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            String response = groqWebClient.post()
+                    .uri("/chat/completions")
+                    .header("Authorization", "Bearer " + groqProperties.getApiKey())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(body)
+                    .exchangeToMono(result -> {
+                        if (result.statusCode().is2xxSuccessful()) {
+                            return result.bodyToMono(String.class);
+                        }
+                        return result.bodyToMono(String.class)
+                                .defaultIfEmpty("")
+                                .flatMap(payload -> Mono.error(new IllegalStateException(
+                                        "Groq API error: HTTP " + result.statusCode().value() + " " + payload
+                                )));
+                    })
+                    .block();
+            try {
+                String content = extractContent(response);
+                if (StringUtils.hasText(content)) {
+                    return content.trim();
+                }
+                lastError = new IllegalStateException("Groq returned an empty explanation.");
+            } catch (IllegalStateException ex) {
+                lastError = ex;
+            }
+            body.put("max_tokens", 3500);
+        }
+        throw lastError != null ? lastError : new IllegalStateException("Groq returned an empty explanation.");
     }
 
     public List<QuestionCreateRequest> generateMcqs(String topic, int count) {
@@ -161,7 +173,7 @@ public class GroqService {
         Map<String, Object> body = new HashMap<>();
         body.put("model", groqProperties.getModel());
         body.put("temperature", 0.2);
-        body.put("max_tokens", 1800);
+        body.put("max_tokens", 3500);
         body.put("messages", List.of(
                 Map.of("role", "system", "content", systemPrompt),
                 Map.of("role", "user", "content", userPrompt)
@@ -211,6 +223,7 @@ public class GroqService {
 
         for (QuestionCreateRequest question : cleaned) {
             List<String> options = question.getOptions().stream()
+                    .filter(opt -> opt != null)
                     .map(String::trim)
                     .filter(StringUtils::hasText)
                     .distinct()
@@ -233,11 +246,23 @@ public class GroqService {
     private String extractContent(String rawResponse) {
         try {
             JsonNode root = objectMapper.readTree(rawResponse);
-            JsonNode contentNode = root.path("choices").get(0).path("message").path("content");
-            if (contentNode.isMissingNode()) {
+            JsonNode choices = root.path("choices");
+            if (!choices.isArray() || choices.isEmpty()) {
+                throw new IllegalStateException("Groq response missing choices.");
+            }
+            JsonNode firstChoice = choices.get(0);
+            JsonNode contentNode = firstChoice.path("message").path("content");
+            if (contentNode.isMissingNode() || contentNode.isNull()) {
                 throw new IllegalStateException("Groq response missing content.");
             }
-            return contentNode.asText();
+            String content = contentNode.asText("");
+            if (!StringUtils.hasText(content)) {
+                String finishReason = firstChoice.path("finish_reason").asText("unknown");
+                throw new IllegalStateException("Groq returned empty content (finish_reason=" + finishReason + ").");
+            }
+            return content;
+        } catch (IllegalStateException ex) {
+            throw ex;
         } catch (Exception ex) {
             throw new IllegalStateException("Failed to parse Groq response.", ex);
         }

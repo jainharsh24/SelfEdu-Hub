@@ -75,6 +75,19 @@
             button.dataset.pending = 'false';
             enableButton(button);
         },
-        markFormPending
+        markFormPending,
+        resetAll() {
+            document.querySelectorAll('form[data-pending="true"]').forEach(form => {
+                delete form.dataset.pending;
+            });
+            document.querySelectorAll('[data-pending="true"], .is-pending').forEach(button => {
+                delete button.dataset.pending;
+                enableButton(button);
+            });
+        }
     };
+
+    window.addEventListener('pageshow', () => {
+        window.SingleAction.resetAll();
+    });
 })();

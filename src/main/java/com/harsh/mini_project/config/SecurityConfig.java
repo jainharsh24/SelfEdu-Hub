@@ -16,7 +16,18 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/register", "/css/**", "/js/**", "/error").permitAll()
+                        .requestMatchers("/login", "/register", "/css/**", "/js/**", "/photos/**", "/error").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET,
+                                "/",
+                                "/dashboard",
+                                "/global",
+                                "/global/*",
+                                "/my-learning",
+                                "/generate-roadmap",
+                                "/dashboard-2",
+                                "/dashboard-main",
+                                "/profile"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

@@ -1,7 +1,6 @@
 package com.harsh.mini_project.controller;
 
 import com.harsh.mini_project.service.DashboardAnalyticsService;
-import com.harsh.mini_project.service.DashboardHomeService;
 import com.harsh.mini_project.service.RoadmapService;
 import com.harsh.mini_project.service.RoadmapSuggestionService;
 import com.harsh.mini_project.service.UserService;
@@ -19,36 +18,27 @@ public class DashboardController {
     private final RoadmapService roadmapService;
     private final UserService userService;
     private final DashboardAnalyticsService dashboardAnalyticsService;
-    private final DashboardHomeService dashboardHomeService;
     private final RoadmapSuggestionService roadmapSuggestionService;
 
     public DashboardController(RoadmapService roadmapService,
                                UserService userService,
                                DashboardAnalyticsService dashboardAnalyticsService,
-                               DashboardHomeService dashboardHomeService,
                                RoadmapSuggestionService roadmapSuggestionService) {
         this.roadmapService = roadmapService;
         this.userService = userService;
         this.dashboardAnalyticsService = dashboardAnalyticsService;
-        this.dashboardHomeService = dashboardHomeService;
         this.roadmapSuggestionService = roadmapSuggestionService;
-    }
-
-    @GetMapping("/dashboard")
-    public String dashboard(Model model, Principal principal) {
-        var user = userService.getByUsername(principal.getName());
-        var dashboardView = dashboardHomeService.getDashboardView(user);
-        model.addAttribute("username", user.getUsername());
-        model.addAttribute("activeRoadmaps", dashboardView.getActiveRoadmaps());
-        model.addAttribute("totalRoadmaps", dashboardView.getTotalRoadmaps());
-        model.addAttribute("avgScore", dashboardView.getAvgScore());
-        model.addAttribute("nextStepLabel", dashboardView.getNextStepLabel());
-        model.addAttribute("recommendation", dashboardView.getRecommendation());
-        return "dashboard";
     }
 
     @GetMapping("/my-learning")
     public String myLearning(Model model, Principal principal) {
+        if (principal == null) {
+            model.addAttribute("isGuest", true);
+            model.addAttribute("roadmaps", java.util.List.of());
+            model.addAttribute("suggestionsByRoadmap", java.util.Map.of());
+            return "my-learning";
+        }
+        model.addAttribute("isGuest", false);
         var user = userService.getByUsername(principal.getName());
         var roadmaps = roadmapService.getAllRoadmaps(user);
         var suggestionsByRoadmap = roadmapSuggestionService.getSuggestionsByRoadmap(user, roadmaps);
@@ -59,6 +49,12 @@ public class DashboardController {
 
     @GetMapping("/dashboard-main")
     public String analyticsDashboard(Model model, Principal principal) {
+        if (principal == null) {
+            model.addAttribute("isGuest", true);
+            model.addAttribute("userId", "");
+            return "dashboard-main";
+        }
+        model.addAttribute("isGuest", false);
         model.addAttribute("userId", userService.getByUsername(principal.getName()).getId());
         return "dashboard-main";
     }

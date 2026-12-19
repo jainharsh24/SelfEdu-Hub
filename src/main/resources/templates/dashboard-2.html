@@ -27,7 +27,11 @@
 
         <section class="card">
             <div class="empty-state" th:if="${#lists.isEmpty(tests)}">
-                No tests created yet.
+                <p th:if="${isGuest == true}">Sign in to attempt topic-wise MCQ tests, review past scores, and track retests.</p>
+                <p th:if="${isGuest != true}">No tests created yet.</p>
+                <div class="preview-actions" th:if="${isGuest == true}">
+                    <a class="primary-btn" th:href="@{/login}">Login to View Tests</a>
+                </div>
             </div>
 
             <div class="test-log-groups" th:if="${!#lists.isEmpty(testLogGroups)}">

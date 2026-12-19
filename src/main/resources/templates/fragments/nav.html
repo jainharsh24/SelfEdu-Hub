@@ -2,15 +2,20 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 <body>
 <nav class="nav" th:fragment="nav">
+    <script th:src="@{/js/theme.js}"></script>
     <div class="brand">SelfEdu</div>
     <div class="nav-links">
         <a th:href="@{/}" data-nav-link="home">Home</a>
-        <a th:href="@{/dashboard}" data-nav-link="dashboard" sec:authorize="isAuthenticated()">Dashboard</a>
-        <a th:href="@{/my-learning}" data-nav-link="my-learning" sec:authorize="isAuthenticated()">My Learning</a>
-        <a th:href="@{/generate-roadmap}" data-nav-link="generate-roadmap" sec:authorize="isAuthenticated()">Generate Roadmap</a>
-        <a th:href="@{/dashboard-2}" data-nav-link="tests" sec:authorize="isAuthenticated()">Tests</a>
-        <a th:href="@{/dashboard-main}" data-nav-link="analytics" sec:authorize="isAuthenticated()">Analytics</a>
-        <a th:href="@{/profile}" data-nav-link="profile" sec:authorize="isAuthenticated()">Profile</a>
+        <a th:href="@{/global}" data-nav-link="global">Global</a>
+        <a th:href="@{/my-learning}" data-nav-link="my-learning">My Learning</a>
+        <a th:href="@{/generate-roadmap}" data-nav-link="generate-roadmap">Generate Roadmap</a>
+        <a th:href="@{/dashboard-2}" data-nav-link="tests">Tests</a>
+        <a th:href="@{/dashboard-main}" data-nav-link="analytics">Analytics</a>
+        <a th:href="@{/profile}" data-nav-link="profile">Profile</a>
+        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle day and night theme" aria-pressed="false">
+            <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+            <span class="theme-toggle-label">Night</span>
+        </button>
         <div class="nav-auth" sec:authorize="!isAuthenticated()">
             <a th:href="@{/login}">Login</a>
             <a th:href="@{/register}">Register</a>
@@ -21,8 +26,8 @@
     (function () {
         const path = window.location.pathname;
         let section = 'home';
-        if (path === '/dashboard' || path.startsWith('/dashboard-1') || path.startsWith('/dashboard-3')) {
-            section = 'dashboard';
+        if (path.startsWith('/global') || path.startsWith('/dashboard-1') || path.startsWith('/dashboard-3')) {
+            section = 'global';
         } else if (path.startsWith('/my-learning') || path.startsWith('/roadmaps/')) {
             section = 'my-learning';
         } else if (path.startsWith('/generate-roadmap') || path.startsWith('/roadmap-preview')) {

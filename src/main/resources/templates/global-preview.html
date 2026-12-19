@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${roadmap.fieldName + ' - Global Preview'}">Global Roadmap Preview</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="page">
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <main class="container global-preview-page">
+        <section class="card global-preview-header">
+            <div class="detail-header">
+                <div>
+                    <div class="global-card-badges">
+                        <span class="year-badge"
+                              th:if="${roadmap.yearTag != null and !#strings.isEmpty(roadmap.yearTag)}"
+                              th:classappend="${roadmap.yearTag == '4th Year'} ? 'year-badge-fourth' : 'year-badge-third'"
+                              th:text="${roadmap.yearTag}">4th Year</span>
+                        <span class="sem-badge"
+                              th:if="${roadmap.semesterTag != null and !#strings.isEmpty(roadmap.semesterTag)}"
+                              th:text="${roadmap.semesterTag}">Sem VII</span>
+                        <span class="stream-badge"
+                              th:if="${roadmap.stream != null and !#strings.isEmpty(roadmap.stream)}"
+                              th:text="${roadmap.stream}">Computer Engineering</span>
+                        <span class="public-badge">Global Public</span>
+                    </div>
+                    <h2 th:text="${roadmap.fieldName}">Roadmap Title</h2>
+                    <p class="muted">
+                        <span th:if="${roadmap.courseCode != null and !#strings.isEmpty(roadmap.courseCode)}">
+                            Course Code: <strong th:text="${roadmap.courseCode}">2027101</strong> |
+                        </span>
+                        <strong th:text="${weekCount}">6</strong> weeks |
+                        <strong th:text="${topicCount}">24</strong> topics |
+                        Level: <strong th:text="${roadmap.level}">INTERMEDIATE</strong> |
+                        Shared by: <strong th:text="${roadmap.authorName != null ? roadmap.authorName : 'SelfEdu Catalog'}">SelfEdu Catalog</strong> |
+                        Added by <strong th:text="${roadmap.cloneCount}">0</strong> learners
+                    </p>
+                </div>
+                <div class="detail-actions">
+                    <a class="ghost-btn" th:href="@{/global}">Back to Global</a>
+                    <a class="primary-btn" th:if="${isGuest == true}" th:href="@{/login}">Login to Add</a>
+                    <a class="primary-btn"
+                       th:if="${isGuest != true and existingCloneId != null}"
+                       th:href="@{'/roadmaps/' + ${existingCloneId}}">Open in My Learning</a>
+                    <form th:if="${isGuest != true and existingCloneId == null}"
+                          th:action="@{'/global/' + ${roadmap.id} + '/clone'}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button class="primary-btn" type="submit">Add to My Learning</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h3>Syllabus &amp; Weekly Breakdown</h3>
+            <p class="muted" style="margin-top: 4px;">Previewing read-only syllabus structure. Add this roadmap to your account to track completion, generate explanations, get YouTube links, and take weekly MCQ tests.</p>
+            <div class="week-list">
+                <div class="week-card week-detail-card" th:each="weekGroup : ${weekGroups}">
+                    <div class="week-header-row">
+                        <div class="week-title">Week <span th:text="${weekGroup.weekNumber}">1</span></div>
+                    </div>
+                    <div class="topic-item" th:each="topic : ${weekGroup.topics}">
+                        <div class="topic-info">
+                            <h4 class="topic-heading" th:text="${topic.topicName}">Module Title</h4>
+                            <p class="milestone" th:if="${topic.milestone != null and !#strings.isEmpty(topic.milestone)}">
+                                <strong>Milestone:</strong> <span th:text="${topic.milestone}"></span>
+                            </p>
+                            <ul class="subtopic-list" th:if="${topic.subtopics != null and !#lists.isEmpty(topic.subtopics)}">
+                                <li th:each="sub : ${topic.subtopics}">
+                                    <div class="subtopic-row">
+                                        <span th:text="${sub}">Subtopic</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

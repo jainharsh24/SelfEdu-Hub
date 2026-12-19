@@ -1,6 +1,7 @@
 package com.harsh.mini_project.model;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -39,7 +40,31 @@ public class Roadmap {
 
     private LocalDateTime createdAt;
 
+    @Column(columnDefinition = "TEXT")
     private String inputSignature;
+
+    @Column(name = "is_public", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean isPublic = false;
+
+    private String stream;
+
+    private String yearTag;
+
+    private String semesterTag;
+
+    private String courseCode;
+
+    private String authorName;
+
+    @Column(unique = true)
+    private String catalogKey;
+
+    private Integer weekCount;
+
+    private Long sourceRoadmapId;
+
+    @Column(nullable = false, columnDefinition = "integer not null default 0")
+    private int cloneCount = 0;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
@@ -114,6 +139,86 @@ public class Roadmap {
 
     public void setInputSignature(String inputSignature) {
         this.inputSignature = inputSignature;
+    }
+
+    public boolean isPublic() {
+        return isPublic;
+    }
+
+    public void setPublic(boolean aPublic) {
+        isPublic = aPublic;
+    }
+
+    public String getStream() {
+        return stream;
+    }
+
+    public void setStream(String stream) {
+        this.stream = stream;
+    }
+
+    public String getYearTag() {
+        return yearTag;
+    }
+
+    public void setYearTag(String yearTag) {
+        this.yearTag = yearTag;
+    }
+
+    public String getSemesterTag() {
+        return semesterTag;
+    }
+
+    public void setSemesterTag(String semesterTag) {
+        this.semesterTag = semesterTag;
+    }
+
+    public String getCourseCode() {
+        return courseCode;
+    }
+
+    public void setCourseCode(String courseCode) {
+        this.courseCode = courseCode;
+    }
+
+    public String getAuthorName() {
+        return authorName;
+    }
+
+    public void setAuthorName(String authorName) {
+        this.authorName = authorName;
+    }
+
+    public String getCatalogKey() {
+        return catalogKey;
+    }
+
+    public void setCatalogKey(String catalogKey) {
+        this.catalogKey = catalogKey;
+    }
+
+    public Integer getWeekCount() {
+        return weekCount;
+    }
+
+    public void setWeekCount(Integer weekCount) {
+        this.weekCount = weekCount;
+    }
+
+    public Long getSourceRoadmapId() {
+        return sourceRoadmapId;
+    }
+
+    public void setSourceRoadmapId(Long sourceRoadmapId) {
+        this.sourceRoadmapId = sourceRoadmapId;
+    }
+
+    public int getCloneCount() {
+        return cloneCount;
+    }
+
+    public void setCloneCount(int cloneCount) {
+        this.cloneCount = cloneCount;
     }
 
     public List<Topic> getTopics() {

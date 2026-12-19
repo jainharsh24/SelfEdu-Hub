@@ -25,6 +25,7 @@ public class Topic {
 
     private int weekNumber;
 
+    @Column(length = 500)
     private String topicName;
 
     @Column(length = 1000)
@@ -40,7 +41,7 @@ public class Topic {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "topic_subtopics", joinColumns = @JoinColumn(name = "topic_id"))
-    @Column(name = "subtopic")
+    @Column(name = "subtopic", length = 1000)
     private List<String> subtopics = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)

@@ -1958,3 +1958,1090 @@ textarea {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =========================================================
+   Full-Screen Layout + Eye-Friendly Soft Day & Night Themes
+   ========================================================= */
+
+:root,
+html[data-theme="day"] {
+    color-scheme: light;
+    --bg: #d7dfe9;
+    --bg-gradient: linear-gradient(145deg, #d2dbe6, #dce3ec);
+    --card: #e7ecf2;
+    --surface-subtle: #dce3ec;
+    --surface-elevated: #edf1f6;
+    --nav-bg: rgba(219, 227, 237, 0.94);
+    --border: rgba(29, 41, 56, 0.14);
+    --text: #1c2938;
+    --muted: #4b5d73;
+    --accent: #2a6394;
+    --accent-dark: #1c476c;
+    --accent-soft: #cbd8e7;
+    --success: #1c7c48;
+    --success-bg: #cbe0d5;
+    --warn-bg: #e5dcbe;
+    --warn-text: #5a460f;
+    --danger: #9f2d3a;
+    --danger-bg: #e7cdd1;
+    --link: #1f58a6;
+    --input-bg: #edf1f5;
+    --input-border: #b3c1d1;
+    --shadow: 0 10px 26px rgba(15, 23, 42, 0.10);
+}
+
+html[data-theme="night"] {
+    color-scheme: dark;
+    --bg: #0f1724;
+    --bg-gradient: linear-gradient(145deg, #0d1522, #131e30);
+    --card: #182336;
+    --surface-subtle: #1f2d45;
+    --surface-elevated: #243552;
+    --nav-bg: rgba(18, 27, 43, 0.95);
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #e2e8f0;
+    --muted: #98a9be;
+    --accent: #4f93cc;
+    --accent-dark: #74b1e3;
+    --accent-soft: rgba(79, 147, 204, 0.20);
+    --success: #34d399;
+    --success-bg: rgba(16, 185, 129, 0.18);
+    --warn-bg: rgba(245, 158, 11, 0.18);
+    --warn-text: #fcd34d;
+    --danger: #f87171;
+    --danger-bg: rgba(239, 68, 68, 0.18);
+    --link: #7cb7f0;
+    --input-bg: #121c2c;
+    --input-border: #33455e;
+    --shadow: 0 14px 32px rgba(2, 6, 23, 0.48);
+}
+
+/* Full viewport width & height layout */
+html,
+body {
+    width: 100%;
+    min-height: 100vh;
+}
+
+html {
+    background: var(--bg);
+}
+
+body {
+    background: var(--bg-gradient);
+    color: var(--text);
+    transition: background 0.25s ease, color 0.2s ease;
+}
+
+.page {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.nav {
+    width: 100%;
+    padding: 14px clamp(16px, 2.5vw, 36px);
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.container {
+    width: 100%;
+    max-width: none;
+    flex: 1;
+    margin: 0;
+    padding: 24px clamp(16px, 2.5vw, 36px) 48px;
+}
+
+.container-home {
+    padding-top: 20px;
+    padding-bottom: 36px;
+}
+
+.auth-container {
+    width: 100%;
+    min-height: calc(100vh - 76px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+}
+
+/* Theme toggle button */
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+}
+
+.theme-toggle-icon {
+    font-size: 14px;
+    line-height: 1;
+}
+
+/* Unified surface colors (soft dimmed day & dark night) */
+.card,
+.dashboard-card,
+.empty-state {
+    background: var(--card);
+    border-color: var(--border);
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+.week-card,
+.topic-item,
+.analytics-summary-card,
+.dashboard-roadmap-card,
+.dashboard-test-item,
+.dashboard-focus-card,
+.profile-stat-card,
+.roadmap-suggestion-item,
+.question-card,
+.review-card {
+    background: var(--surface-subtle);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.landing-feature-card,
+.landing-step {
+    background: linear-gradient(175deg, var(--surface-elevated), var(--surface-subtle));
+    border-color: var(--border);
+    box-shadow: var(--shadow);
+}
+
+.landing-step-number {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border-color: var(--border);
+}
+
+.landing-section h2,
+.landing-feature-card h3,
+.landing-step h3,
+.landing-feature-note,
+.section-heading h2 {
+    color: var(--accent-dark);
+}
+
+.week-panel,
+.test-modal {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.week-panel-overlay,
+.test-modal-overlay {
+    background: rgba(2, 6, 23, 0.56);
+}
+
+.week-panel-header,
+.test-modal-header {
+    border-color: var(--border);
+}
+
+input,
+select,
+textarea,
+.analytics-sort select {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--input-border);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--muted);
+}
+
+.progress {
+    background: var(--accent-soft);
+}
+
+.link,
+a.link {
+    color: var(--link);
+}
+
+.error-message {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.ghost-btn {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border-color: var(--accent);
+}
+
+.danger-btn {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: transparent;
+}
+
+.danger-btn:hover {
+    background: var(--danger);
+    color: #ffffff;
+    border-color: var(--danger);
+}
+
+.test-badge,
+.status-completed {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.status-pending,
+.status-review {
+    background: var(--warn-bg);
+    color: var(--warn-text);
+}
+
+.option-correct,
+.review-correct {
+    background: var(--success-bg);
+    border-color: var(--success);
+    color: var(--text);
+}
+
+.option-wrong,
+.review-wrong {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--text);
+}
+
+.option-item,
+.review-option {
+    background: var(--surface-elevated);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+/* Dashboard & analytics cards in both soft day & night */
+html[data-theme="day"] .analytics-summary-card,
+html[data-theme="day"] .analytics-sort select,
+html[data-theme="day"] .dashboard-metric-card,
+html[data-theme="day"] .dashboard-roadmap-card,
+html[data-theme="day"] .dashboard-test-card,
+html[data-theme="day"] .analytics-card,
+html[data-theme="day"] .dashboard-focus-card {
+    background: var(--surface-subtle);
+}
+
+html[data-theme="night"] .analytics-summary-card,
+html[data-theme="night"] .analytics-sort select,
+html[data-theme="night"] .dashboard-metric-card,
+html[data-theme="night"] .dashboard-roadmap-card,
+html[data-theme="night"] .dashboard-test-card,
+html[data-theme="night"] .analytics-card,
+html[data-theme="night"] .dashboard-focus-card,
+html[data-theme="night"] .dashboard-stat,
+html[data-theme="night"] .test-log-item,
+html[data-theme="night"] .test-log-roadmap,
+html[data-theme="night"] .test-log-week,
+html[data-theme="night"] .profile-panel,
+html[data-theme="night"] .settings-card {
+    background: var(--surface-subtle);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+html[data-theme="night"] .analytics-card,
+html[data-theme="night"] .dashboard-metric-card,
+html[data-theme="night"] .dashboard-test-card,
+html[data-theme="night"] .dashboard-focus-card,
+html[data-theme="night"] .test-log-roadmap,
+html[data-theme="night"] .profile-panel,
+html[data-theme="night"] .settings-card {
+    background: var(--card);
+}
+
+html[data-theme="night"] .nav-links a {
+    color: var(--text);
+}
+
+html[data-theme="night"] .nav-links a:hover,
+html[data-theme="night"] .nav-links a.is-active {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+}
+
+html[data-theme="night"] .brand {
+    color: var(--accent-dark);
+}
+
+html[data-theme="night"] .primary-btn {
+    background: #2f70a6;
+    color: #f8fafc;
+}
+
+html[data-theme="night"] .primary-btn:hover {
+    background: #3d85c2;
+}
+
+html[data-theme="night"] .toggle-btn,
+html[data-theme="night"] .toggle-btn:disabled {
+    background: #245782;
+    color: #f8fafc;
+}
+
+html[data-theme="night"] .landing-copy {
+    max-width: 780px;
+}
+
+html[data-theme="day"] .landing-copy {
+    max-width: 780px;
+}
+
+
+/* =========================================================
+   Compact Hero Sections Across All Pages + Night Badge Fix
+   ========================================================= */
+
+.theme-hero,
+.landing-hero,
+.dashboard-hero,
+.analytics-hero,
+.profile-hero,
+.learning-hero,
+.builder-hero,
+.testlog-hero {
+    padding: 18px 24px !important;
+    margin-bottom: 16px !important;
+    border-radius: 16px !important;
+    gap: 16px !important;
+    min-height: 0 !important;
+}
+
+.landing-hero h1,
+.dashboard-hero h1,
+.analytics-hero h1,
+.profile-hero h1,
+.theme-hero h1,
+.hero h1 {
+    font-size: clamp(20px, 2.2vw, 28px) !important;
+    line-height: 1.2 !important;
+    margin: 4px 0 6px !important;
+}
+
+.landing-kicker,
+.dashboard-kicker,
+.analytics-kicker {
+    font-size: 11px !important;
+    margin-bottom: 4px !important;
+}
+
+.landing-text,
+.dashboard-subtext,
+.profile-joined {
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+    margin: 0 !important;
+}
+
+.landing-actions {
+    margin-top: 12px !important;
+    gap: 10px !important;
+}
+
+.landing-actions .primary-btn,
+.landing-actions .ghost-btn {
+    min-height: 38px;
+    padding: 0 16px;
+    font-size: 14px;
+}
+
+.theme-hero-panel,
+.landing-highlight,
+.profile-hero-panel {
+    padding: 14px 16px !important;
+    border-radius: 14px !important;
+}
+
+.theme-hero-panel-label,
+.landing-panel-label {
+    font-size: 11px !important;
+    margin-bottom: 6px !important;
+}
+
+.theme-hero-panel-item strong {
+    font-size: 20px !important;
+}
+
+.theme-hero-panel-note,
+.landing-checklist li {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+}
+
+.landing-checklist {
+    gap: 6px !important;
+}
+
+.landing-page {
+    gap: 16px !important;
+}
+
+.landing-section {
+    padding: 20px 24px !important;
+    margin-bottom: 0 !important;
+}
+
+.section-heading h2 {
+    font-size: clamp(18px, 1.8vw, 24px) !important;
+}
+
+.landing-feature-grid {
+    margin-top: 14px !important;
+    gap: 12px !important;
+}
+
+.landing-feature-card {
+    padding: 14px 16px !important;
+}
+
+.landing-feature-card h3 {
+    font-size: 16px !important;
+    margin-bottom: 6px !important;
+}
+
+.landing-feature-card p {
+    font-size: 13px !important;
+}
+
+.container {
+    padding: 18px clamp(16px, 2.5vw, 36px) 40px !important;
+}
+
+.card {
+    padding: 20px 22px;
+    margin-bottom: 16px;
+}
+
+/* Crisp contrast for score badges in Night mode */
+html[data-theme="night"] .score-high {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+html[data-theme="night"] .score-medium {
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.22);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+html[data-theme="night"] .score-low {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.22);
+    border: 1px solid rgba(248, 113, 113, 0.38);
+}
+
+html[data-theme="day"] .score-high {
+    color: #0e4c2e;
+    background: #c7e2d4;
+}
+
+html[data-theme="day"] .score-medium {
+    color: #694b00;
+    background: #e9dfbb;
+}
+
+html[data-theme="day"] .score-low {
+    color: #7e1c26;
+    background: #ebd0d3;
+}
+
+
+/* =========================================================
+   Fix White Cards in Night/Day, Hero Alignment & Inline Values
+   ========================================================= */
+
+/* Top-left alignment on all hero sections (no huge blank top space) */
+.theme-hero,
+.profile-hero,
+.learning-hero,
+.builder-hero,
+.testlog-hero,
+.landing-hero,
+.dashboard-hero,
+.analytics-hero {
+    align-items: flex-start !important;
+    padding: 18px 24px !important;
+    margin-bottom: 16px !important;
+    gap: 20px !important;
+}
+
+.theme-hero > div,
+.profile-hero > div,
+.learning-hero > div,
+.builder-hero > div,
+.testlog-hero > div {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.theme-hero-panel,
+.profile-hero-panel,
+.landing-highlight {
+    flex: 0 0 auto;
+    width: min(320px, 100%);
+    min-width: 220px;
+    padding: 12px 16px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.theme-hero-panel-item {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.theme-hero-panel-item strong {
+    display: inline !important;
+    font-size: 20px !important;
+    line-height: 1.1;
+}
+
+.theme-hero-panel-item span {
+    display: inline !important;
+    margin-top: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+}
+
+.theme-hero-panel-note {
+    margin: 0 !important;
+    font-size: 12.5px !important;
+    line-height: 1.4 !important;
+}
+
+.theme-hero-panel-label,
+.landing-panel-label {
+    margin: 0 !important;
+}
+
+/* Remove extra top padding on secondary pages so content sits right under nav */
+.learning-page,
+.profile-page,
+.settings-page {
+    padding-top: 18px !important;
+}
+
+/* Consistent sky-blue / dark-blue theme colors for ALL cards (fixes Images 1 & 8) */
+.dashboard-summary-card,
+.profile-achievement-card,
+.dashboard-focus-card,
+.dashboard-quick-card,
+.dashboard-roadmap-card,
+.dashboard-test-card,
+.analytics-card,
+.profile-chart-card {
+    background: var(--card) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text) !important;
+    box-shadow: var(--shadow);
+}
+
+.dashboard-summary-card span,
+.dashboard-summary-card p,
+.profile-achievement-card span,
+.dashboard-roadmap-head p,
+.dashboard-test-top p,
+.analytics-metric-grid span {
+    color: var(--muted) !important;
+}
+
+.dashboard-summary-card strong,
+.profile-achievement-card strong,
+.analytics-metric-grid strong {
+    color: var(--accent-dark) !important;
+}
+
+/* Keep nested spans inside metric numbers inline & matching font size (fixes 0.00% wrap) */
+.dashboard-summary-card strong > span,
+.profile-achievement-card strong > span {
+    display: inline !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    color: inherit !important;
+    margin: 0 !important;
+}
+
+.dashboard-summary-card strong,
+.profile-achievement-card strong {
+    white-space: nowrap;
+}
+
+/* Keep accent "Next Step" box cohesive with hero blue gradient */
+.dashboard-summary-card-accent {
+    background: linear-gradient(145deg, #173754, #225480 60%, #2f6fa3) !important;
+    border: 1px solid rgba(124, 183, 240, 0.25) !important;
+}
+
+.dashboard-summary-card-accent span,
+.dashboard-summary-card-accent p {
+    color: rgba(235, 245, 255, 0.88) !important;
+}
+
+.dashboard-summary-card-accent strong {
+    color: #f8fbff !important;
+}
+
+/* Crisp contrast for ghost buttons sitting on dark blue hero / accent cards */
+.theme-hero .dashboard-hero-ghost,
+.profile-hero .dashboard-hero-ghost,
+.dashboard-summary-card-accent .dashboard-hero-ghost {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #f8fbff !important;
+    border: 1px solid rgba(255, 255, 255, 0.36) !important;
+}
+
+.theme-hero .dashboard-hero-ghost:hover,
+.profile-hero .dashboard-hero-ghost:hover,
+.dashboard-summary-card-accent .dashboard-hero-ghost:hover {
+    background: rgba(255, 255, 255, 0.26) !important;
+    color: #ffffff !important;
+}
+
+/* Metric tiles inside analytics cards match the theme cleanly */
+.analytics-metric-grid div {
+    background: var(--surface-subtle) !important;
+    border: 1px solid var(--border) !important;
+}
+
+html[data-theme="night"] .dashboard-summary-card,
+html[data-theme="night"] .profile-achievement-card {
+    background: var(--card) !important;
+    border-color: var(--border) !important;
+}
+
+html[data-theme="night"] .dashboard-summary-card strong,
+html[data-theme="night"] .profile-achievement-card strong {
+    color: #7cb7f0 !important;
+}
+
+html[data-theme="night"] .dashboard-summary-card span,
+html[data-theme="night"] .dashboard-summary-card p,
+html[data-theme="night"] .profile-achievement-card span {
+    color: #a6b7cb !important;
+}
+
+/* Compact secondary cards inside profile/dashboard */
+.profile-achievement-grid {
+    margin-bottom: 0 !important;
+}
+
+.dashboard-summary-grid {
+    gap: 14px !important;
+    margin-bottom: 16px !important;
+}
+
+.dashboard-summary-card,
+.profile-achievement-card {
+    padding: 18px 20px !important;
+}
+
+.dashboard-summary-card strong,
+.profile-achievement-card strong {
+    font-size: 28px !important;
+}
+
+
+/* =========================================================
+   Completed Weeks: Clean Green Tick (No Light Green Wash)
+   ========================================================= */
+
+.topic-item.completed {
+    background: var(--card) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text) !important;
+}
+
+.topic-item.completed h4,
+.topic-item.completed .milestone,
+.topic-item.completed .subtopic-row,
+.topic-item.completed .subtopic-list li {
+    color: var(--text) !important;
+}
+
+.topic-item.completed .milestone strong {
+    color: var(--text) !important;
+}
+
+.week-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.week-complete-tick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+}
+
+.week-complete-tick svg {
+    width: 20px;
+    height: 20px;
+    fill: rgba(34, 197, 94, 0.16);
+    stroke: #16a34a;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+html[data-theme="night"] .week-complete-tick svg {
+    fill: rgba(34, 197, 94, 0.22);
+    stroke: #4ade80;
+}
+
+.topic-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.topic-complete-tick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    color: #16a34a;
+    background: rgba(22, 163, 74, 0.14);
+}
+
+html[data-theme="night"] .topic-complete-tick {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.18);
+}
+
+/* Keep quiz review correct/wrong cards theme-safe too */
+html[data-theme="night"] .question-card.is-correct {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: #34d399 !important;
+}
+
+html[data-theme="night"] .question-card.is-wrong {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border-color: #f87171 !important;
+}
+
+
+/* =========================================================
+   Global Roadmaps Library (GitHub-style public catalog)
+   ========================================================= */
+
+.global-page,
+.global-preview-page {
+    padding-top: 18px !important;
+}
+
+.global-hero {
+    align-items: center !important;
+}
+
+.global-filter-card {
+    margin-bottom: 18px;
+    padding: 18px 22px;
+    background: var(--card);
+    border: 1px solid var(--border);
+}
+
+.global-filters {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(150px, 1fr)) auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.global-search-group,
+.global-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.global-search-group label,
+.global-filter-group label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.global-search-group input,
+.global-filter-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-size: 14px;
+}
+
+.global-search-group input:focus,
+.global-filter-group select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.global-filter-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.global-results-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.global-results-meta strong {
+    color: var(--accent-dark);
+}
+
+.global-share-hint {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.global-share-hint:hover {
+    text-decoration: underline;
+}
+
+.global-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 16px;
+    padding-bottom: 28px;
+}
+
+.global-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border-radius: 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.global-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+}
+
+.global-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.year-badge,
+.sem-badge,
+.stream-badge,
+.public-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.year-badge-third {
+    background: rgba(14, 165, 233, 0.16);
+    color: #0369a1;
+    border: 1px solid rgba(14, 165, 233, 0.34);
+}
+
+.year-badge-fourth {
+    background: rgba(37, 99, 235, 0.16);
+    color: #1d4ed8;
+    border: 1px solid rgba(37, 99, 235, 0.34);
+}
+
+.sem-badge {
+    background: var(--surface-subtle);
+    color: var(--accent-dark);
+    border: 1px solid var(--border);
+}
+
+.stream-badge {
+    background: rgba(47, 111, 163, 0.1);
+    color: var(--muted);
+    border: 1px solid var(--border);
+}
+
+.public-badge {
+    background: rgba(22, 163, 74, 0.14);
+    color: #15803d;
+    border: 1px solid rgba(22, 163, 74, 0.32);
+}
+
+html[data-theme="night"] .year-badge-third {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.38);
+}
+
+html[data-theme="night"] .year-badge-fourth {
+    background: rgba(96, 165, 250, 0.2);
+    color: #93c5fd;
+    border-color: rgba(96, 165, 250, 0.42);
+}
+
+html[data-theme="night"] .sem-badge {
+    background: rgba(30, 41, 59, 0.9);
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.26);
+}
+
+html[data-theme="night"] .stream-badge {
+    background: rgba(30, 41, 59, 0.65);
+    color: #a6b7cb;
+    border-color: rgba(148, 163, 184, 0.22);
+}
+
+html[data-theme="night"] .public-badge {
+    background: rgba(34, 197, 94, 0.18);
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.36);
+}
+
+html[data-theme="night"] .global-results-meta strong {
+    color: #7cb7f0;
+}
+
+.global-card-title {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.3;
+}
+
+.global-card-title a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.global-card-title a:hover {
+    color: var(--accent);
+}
+
+.global-card-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.global-card-stats strong {
+    color: var(--text);
+}
+
+.global-card-author {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.global-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+}
+
+.global-card-actions form {
+    margin: 0;
+}
+
+.global-added-btn {
+    border-color: #16a34a;
+    color: #15803d;
+}
+
+html[data-theme="night"] .global-added-btn {
+    border-color: #4ade80;
+    color: #4ade80;
+}
+
+@media (max-width: 980px) {
+    .global-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .global-search-group {
+        grid-column: 1 / -1;
+    }
+
+    .global-filter-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .global-filters {
+        grid-template-columns: 1fr;
+    }
+}

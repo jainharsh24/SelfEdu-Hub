@@ -1,1 +1,2 @@
+org.springframework.boot.EnvironmentPostProcessor=\
 com.harsh.mini_project.config.DotenvEnvironmentPostProcessor

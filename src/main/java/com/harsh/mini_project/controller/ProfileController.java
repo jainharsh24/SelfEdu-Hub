@@ -20,7 +20,13 @@ public class ProfileController {
 
     @GetMapping("/profile")
     public String profile(Model model, Principal principal) {
+        if (principal == null) {
+            model.addAttribute("isGuest", true);
+            model.addAttribute("profile", null);
+            return "profile";
+        }
         var user = userService.getByUsername(principal.getName());
+        model.addAttribute("isGuest", false);
         model.addAttribute("profile", profileService.getProfile(user));
         return "profile";
     }

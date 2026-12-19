@@ -57,7 +57,8 @@
                     <span class="helper">Limit 1000-1500 words. These topics will be included in the roadmap.</span>
                     <span class="error" th:if="${#fields.hasErrors('syllabusTopics')}" th:errors="*{syllabusTopics}"></span>
                 </div>
-                <button class="primary-btn" type="submit" data-pending-text="Generating...">Generate Roadmap</button>
+                <button th:if="${isGuest != true}" class="primary-btn" type="submit" data-pending-text="Generating...">Generate Roadmap</button>
+                <a th:if="${isGuest == true}" class="primary-btn" th:href="@{/login}">Login to Generate Roadmap</a>
             </form>
         </section>
     </main>

@@ -15,8 +15,23 @@
             <div class="roadmap-detail-main">
                 <section class="card">
                     <p class="muted" th:if="${infoMessage}" th:text="${infoMessage}"></p>
+                    <p class="error-message" th:if="${errorMessage}" th:text="${errorMessage}"></p>
                     <div class="detail-header">
                         <div>
+                            <div class="global-card-badges" style="margin-bottom: 8px;"
+                                 th:if="${roadmap.sourceRoadmapId != null or (roadmap.yearTag != null and !#strings.isEmpty(roadmap.yearTag)) or (roadmap.stream != null and !#strings.isEmpty(roadmap.stream))}">
+                                <span class="year-badge"
+                                      th:if="${roadmap.yearTag != null and !#strings.isEmpty(roadmap.yearTag)}"
+                                      th:classappend="${roadmap.yearTag == '4th Year'} ? 'year-badge-fourth' : 'year-badge-third'"
+                                      th:text="${roadmap.yearTag}">3rd Year</span>
+                                <span class="sem-badge"
+                                      th:if="${roadmap.semesterTag != null and !#strings.isEmpty(roadmap.semesterTag)}"
+                                      th:text="${roadmap.semesterTag}">Sem VII</span>
+                                <span class="stream-badge"
+                                      th:if="${roadmap.stream != null and !#strings.isEmpty(roadmap.stream)}"
+                                      th:text="${roadmap.stream}">Computer Engineering</span>
+                                <span class="sem-badge" th:if="${roadmap.sourceRoadmapId != null}">From Global</span>
+                            </div>
                             <h2 th:text="${roadmap.fieldName}"></h2>
                             <p class="tagline">Focus on the next two weeks and build steady momentum.</p>
                             <p class="muted">Level: <span th:text="${roadmap.level}"></span> | Duration: <span th:text="${roadmap.durationMonths}"></span> months</p>
@@ -41,6 +56,15 @@
                             <div class="week-header-row">
                                 <div class="week-title">
                                     Week <span th:text="${weekGroup.weekNumber}"></span>
+                                    <span class="week-complete-tick"
+                                          th:if="${weekGroup.completed}"
+                                          title="Week completed"
+                                          aria-label="Week completed">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <path d="M7.5 12.5l3 3 6-6.5"></path>
+                                        </svg>
+                                    </span>
                                     <span class="test-badge"
                                           th:if="${testStatusByWeek[weekGroup.weekNumber] == T(com.harsh.mini_project.model.TestStatus).COMPLETED}">
                                         Test Done
@@ -52,13 +76,13 @@
                                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                                         <button class="ghost-btn" type="submit" data-pending-text="Loading...">Link</button>
                                     </form>
-                                    <form class="week-explain-form" th:if="${weekExplain == null}"
+                                    <form class="week-explain-form" th:if="${weekExplain == null or #strings.isEmpty(#strings.trim(weekExplain))}"
                                            th:action="@{'/roadmaps/' + ${roadmap.id} + '/weeks/' + ${weekGroup.weekNumber} + '/explain'}" method="post">
                                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                                         <button class="ghost-btn" type="submit" data-pending-text="Generating...">Explain</button>
                                     </form>
                                     <button class="ghost-btn" type="button"
-                                            th:if="${weekExplain != null}"
+                                            th:if="${weekExplain != null and !#strings.isEmpty(#strings.trim(weekExplain))}"
                                             th:attr="data-explain-week=${weekGroup.weekNumber}"
                                             onclick="openWeekPanel(this)">Open</button>
                                     <button class="ghost-btn" type="button"
@@ -69,7 +93,13 @@
                             </div>
                             <div class="topic-item" th:each="topic : ${weekGroup.topics}" th:classappend="${topic.completed} ? 'completed'">
                                 <div class="topic-info">
-                                    <h4 th:text="${topic.topicName}"></h4>
+                                    <h4 class="topic-heading">
+                                        <span th:text="${topic.topicName}"></span>
+                                        <span class="topic-complete-tick"
+                                              th:if="${topic.completed}"
+                                              title="Completed"
+                                              aria-label="Completed">✓</span>
+                                    </h4>
                                     <p class="milestone"><strong>Milestone:</strong> <span th:text="${topic.milestone}"></span></p>
                                     <ul class="subtopic-list">
                                         <li th:each="sub : ${topic.subtopics}">
@@ -318,10 +348,19 @@
         });
     }
 
+    function resetModalButtons() {
+        [testModalYes, testModalNo, testModalClose].forEach(btn => {
+            if (btn && window.SingleAction) {
+                window.SingleAction.finish(btn);
+            }
+        });
+    }
+
     function showTestModal(weekNumber) {
         if (!weekNumber || !testModal) {
             return;
         }
+        resetModalButtons();
         testModalTitle.textContent = `Week ${weekNumber} Completed`;
         testModalMessage.textContent = '';
         testModal.dataset.weekNumber = weekNumber;
@@ -333,6 +372,7 @@
         if (!testModal) {
             return;
         }
+        resetModalButtons();
         testModalOverlay.classList.remove('is-active');
         testModal.classList.remove('is-active');
     }
@@ -436,17 +476,18 @@
             if (!testModal || testRequestInFlight) {
                 return;
             }
-            const sourceButton = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
-            if (sourceButton && window.SingleAction && !window.SingleAction.start(sourceButton, 'Creating...')) {
+            const sourceButton = event?.currentTarget instanceof HTMLButtonElement ? event.currentTarget : null;
+            if (sourceButton && window.SingleAction && !window.SingleAction.start(sourceButton, 'Saving...')) {
                 return;
             }
             const weekNumber = testModal.dataset.weekNumber;
             try {
                 await createTestForWeek(weekNumber);
-                hideTestModal();
                 clearWeekCompletedParam();
+                hideTestModal();
             } catch (err) {
                 testModalMessage.textContent = err.message;
+            } finally {
                 if (sourceButton && window.SingleAction) {
                     window.SingleAction.finish(sourceButton);
                 }
@@ -457,7 +498,7 @@
             if (!testModal || testRequestInFlight) {
                 return;
             }
-            const sourceButton = event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+            const sourceButton = event?.currentTarget instanceof HTMLButtonElement ? event.currentTarget : null;
             if (sourceButton && window.SingleAction && !window.SingleAction.start(sourceButton, 'Creating...')) {
                 return;
             }

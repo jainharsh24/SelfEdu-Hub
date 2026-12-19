@@ -45,7 +45,8 @@ public class HomeController {
     }
 
     @GetMapping("/generate-roadmap")
-    public String roadmapBuilder(Model model) {
+    public String roadmapBuilder(Model model, Principal principal) {
+        model.addAttribute("isGuest", principal == null);
         model.addAttribute("roadmapRequest", new RoadmapRequest());
         model.addAttribute("levels", Level.values());
         model.addAttribute("subjectSuggestions", predefinedRoadmapCatalog.getAvailableSubjects());
@@ -59,6 +60,9 @@ public class HomeController {
                            HttpSession session,
                            Principal principal,
                            RedirectAttributes redirectAttributes) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
         int syllabusWordCount = countWords(request.getSyllabusTopics());
         if (syllabusWordCount > MAX_SYLLABUS_WORDS) {
             bindingResult.rejectValue("syllabusTopics", "syllabusTopics.tooLong",

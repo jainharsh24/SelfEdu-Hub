@@ -110,7 +110,7 @@ public class RoadmapController {
         if ("/my-learning".equals(redirectTo)) {
             return "redirect:/my-learning";
         }
-        return "redirect:/dashboard";
+        return "redirect:/my-learning";
     }
 
     @PostMapping("/roadmaps/{id}/weeks/{weekNumber}/links")
@@ -122,15 +122,17 @@ public class RoadmapController {
         Map<String, String> subtopicQueries = new LinkedHashMap<>();
         for (Topic topic : roadmap.getTopics()) {
             if (topic.getWeekNumber() == weekNumber) {
-                String topicName = topic.getTopicName();
+                String cleanTopicName = topic.getTopicName() == null ? "" :
+                        topic.getTopicName().replaceAll("\\s*\\(Part\\s+\\d+/\\d+\\)\\s*$", "").trim();
                 if (topic.getSubtopics() != null) {
                     for (String subtopic : topic.getSubtopics()) {
                         if (subtopic == null || subtopic.isBlank()) {
                             continue;
                         }
-                        String query = subtopic;
-                        if (topicName != null && !topicName.isBlank()) {
-                            query = topicName + " " + subtopic;
+                        String cleanSub = subtopic.replaceFirst("(?i)^self-learning:\\s*", "").trim();
+                        String query = cleanSub;
+                        if (!cleanTopicName.isBlank() && !cleanSub.toLowerCase().contains(cleanTopicName.toLowerCase())) {
+                            query = cleanTopicName + " " + cleanSub;
                         }
                         subtopicQueries.put(subtopic, query.trim());
                     }
@@ -143,10 +145,15 @@ public class RoadmapController {
     }
 
     @PostMapping("/roadmaps/{id}/weeks/{weekNumber}/explain")
-    public String generateWeekExplanation(@PathVariable Long id, @PathVariable int weekNumber, Principal principal) {
+    public String generateWeekExplanation(@PathVariable Long id, @PathVariable int weekNumber, Principal principal, RedirectAttributes redirectAttributes) {
         Roadmap roadmap = roadmapService.getRoadmap(id, userService.getByUsername(principal.getName()));
-        weekExplanationService.generateAndStore(roadmap, weekNumber);
-        return "redirect:/roadmaps/" + id + "?week=" + weekNumber;
+        try {
+            weekExplanationService.generateAndStore(roadmap, weekNumber);
+            return "redirect:/roadmaps/" + id + "?week=" + weekNumber;
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Could not generate explanation for Week " + weekNumber + ". Please try again.");
+            return "redirect:/roadmaps/" + id;
+        }
     }
 
     @GetMapping("/roadmaps/{id}/export")
@@ -200,6 +207,10 @@ public class RoadmapController {
 
         public List<Topic> getTopics() {
             return topics;
+        }
+
+        public boolean isCompleted() {
+            return !topics.isEmpty() && topics.stream().allMatch(Topic::isCompleted);
         }
     }
 }

@@ -42,8 +42,15 @@ public class TestPageController {
 
     @GetMapping("/dashboard-2")
     public String testLogs(Model model, Principal principal) {
+        if (principal == null) {
+            model.addAttribute("isGuest", true);
+            model.addAttribute("tests", List.of());
+            model.addAttribute("testLogGroups", List.of());
+            return "dashboard-2";
+        }
         Long userId = userService.getByUsername(principal.getName()).getId();
         List<TestSummaryResponse> tests = testService.getTestsByUser(userId);
+        model.addAttribute("isGuest", false);
         model.addAttribute("tests", tests);
         model.addAttribute("testLogGroups", groupTestLogs(tests));
         return "dashboard-2";

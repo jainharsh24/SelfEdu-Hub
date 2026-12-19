@@ -35,8 +35,10 @@ public class Question {
     @Column(name = "option_value", length = 1000)
     private List<String> options = new ArrayList<>();
 
+    @Column(length = 1000)
     private String correctAnswer;
 
+    @Column(length = 1000)
     private String userAnswer;
 
     public Long getId() {
