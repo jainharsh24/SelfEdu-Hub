@@ -1,143 +1,156 @@
 # SelfEdu – AI Powered Self Learning Planner
 
-SelfEdu is a web application that helps learners build a structured self-study journey.
-Users can generate a personalized roadmap, follow weekly learning plans, track progress, attempt topic-wise tests, and review analytics in one platform.
+SelfEdu is a Spring Boot web application that helps learners turn unstructured self-study into a **clear weekly roadmap with measurable progress**.
 
-The goal is to convert unstructured self-learning into a **clear roadmap with measurable progress**.
-
+Browse **47 curated Global Roadmaps** (3rd & 4th Year Computer Engineering syllabi) or generate personalized AI roadmaps, study week by week with YouTube links and AI explanations, attempt topic-wise MCQ tests, and track performance in one platform.
 
 ---
 
-# Features
+## Features
 
-* Secure user **registration and login**
-* Generate personalized **learning roadmaps**
-* Support for **field, level, duration, and custom syllabus topics**
-* Weekly roadmap plan with **topics, milestones, and progress tracking**
-* **Start Learning** flow from roadmap preview to roadmap detail
-* **My Learning** page to access all saved roadmaps
-* Topic-level progress update and weekly completion tracking
-* AI assisted **weekly explanations**
-* Curated **YouTube learning links**
-* Topic-wise **MCQ test generation**
-* **Test logs** page for attempts, scores, and status
-* **Analytics dashboard** for roadmap and test performance
-* **Profile and settings** management
-* Export roadmap as **PDF**
+- **Global Roadmaps Library (`/global`)**
+  - Browse **47 pre-seeded official SelfEdu roadmaps**:
+    - **14 Third-Year subjects** (92 weeks, 349 individual topics, max 4 topics/week)
+    - **33 Fourth-Year B.E. Computer Engineering courses** — Sem VII (17 courses) & Sem VIII (16 courses) split into **2,111 individual topics** across **604 focused weeks** (max 4 topics/week)
+  - Search by subject, course code, topic, stream, or year
+  - Filter by **Stream**, **Year** (`3rd Year`, `4th Year`), and **No. of Weeks** (`1–6`, `7–10`, `11–14`, `15+`)
+  - Full read-only **Preview** of any Global roadmap before adding it
+  - **Add to My Learning** creates an isolated personal copy (separate progress, links, explanations, and tests)
+  - Global catalog is managed by SelfEdu (`GlobalRoadmapSeeder`); user-to-Global sharing is currently disabled
+- **Public Guest Browsing**
+  - Unauthenticated visitors can explore Home, Global, Roadmap Previews, Analytics, Tests, Generate Roadmap, and Profile previews
+  - Protected actions (generating AI roadmaps, adding Global roadmaps, tracking progress, taking tests) redirect cleanly to `/login` without wasting API calls
+- **AI Roadmap Generation (`/generate-roadmap`)**
+  - Generate personalized roadmaps by **field, level, duration, and optional syllabus topics** using Groq
+  - Preview generated plans and click **Start Learning** to save into **My Learning**
+- **Weekly Learning & Progress (`/my-learning`, `/roadmaps/{id}`)**
+  - Clean green tick marks for completed topics and completed weeks
+  - Per-topic curated **YouTube learning links** (each split topic gets its own focused video query)
+  - AI-assisted **weekly explanations** with higher token limits and automatic retry on empty responses
+  - Context-aware **Roadmap Suggestions** sidebar
+  - Export any roadmap to **PDF**
+- **Tests & Analytics**
+  - Topic-wise **MCQ test generation** and review
+  - **Test logs** page (`/dashboard-2`) with attempts, scores, and status
+  - **Analytics dashboard** (`/dashboard-main`) featuring the **Weeks completed per roadmap** bar chart and full hover tooltips across all bars
+- **Day & Night Theme**
+  - Full-viewport responsive layout with a low-glare soft **Day theme** (default) and dark blue **Night theme** toggle persisted in `localStorage`
+- **Account & Security**
+  - Spring Security authentication with BCrypt passwords, registration/login, and profile/settings management (`/profile`)
 
 ---
 
-## Home Page
+## Screenshots
+
+### Home Page
 ![Home](ss/HomePage.png)
 
-## Generate Roadmap
+### Generate Roadmap
 ![Generate Roadmap](ss/RoadmapGeneration.png)
 
-## My Learning Page
+### My Learning Page
 ![My Learning](ss/MyLearning.png)
 
-## Weekly Learning Plan
+### Weekly Learning Plan
 ![Weekly Plan](ss/DetailView.png)
 
-## Analysis Dashboard
+### Analysis Dashboard
 ![Analysis Dashboard](ss/AnalysisDashboard.png)
 
-## Test Logs
+### Test Logs
 ![Test Logs](ss/TestLog.png)
 
+---
+
+## Tech Stack
+
+- **Backend:** Java 25, Spring Boot 4.0.4, Spring Web, Spring Data JPA, Spring Security, WebFlux (`WebClient`)
+- **Frontend:** Thymeleaf, HTML5, CSS3 (Day/Night themes), Vanilla JS, Chart.js
+- **Database:** PostgreSQL (`roadmapdb`)
+- **AI & External APIs:** Groq API (`openai/gpt-oss-20b`), YouTube Data API v3
+- **PDF Export:** OpenPDF
 
 ---
 
-# How It Works
-1. User registers and logs in
-2. User lands on the **Home page** and views highlights
-3. User opens **Generate Roadmap**
-4. User enters:
+## How It Works
 
-   * Field
-   * Learning level
-   * Duration
-   * Optional syllabus topics
-5. System generates a personalized roadmap
-6. User clicks **Start Learning**
-7. System opens the **roadmap detail page**
-8. User studies week by week and marks topics as completed
-9. User can fetch:
-
-   * Learning links
-   * Weekly explanations
-10. User attempts tests for completed learning sections
-11. System stores:
-
-   * Progress
-   * Test history
-   * Scores
-12. User can also navigate using:
-
-   * Dashboard
-   * My Learning
-   * Tests
-   * Analytics
-   * Profile
+1. Open `http://localhost:8080` to browse the **Home** page or jump straight into **Global** (`/global`).
+2. Search and filter **Global Roadmaps** by stream, year (`3rd Year` / `4th Year`), or duration, preview the weekly syllabus, and click **Add to My Learning**.
+3. Or open **Generate Roadmap** (`/generate-roadmap`), enter your field, level, duration, and optional syllabus topics, then click **Start Learning**.
+4. Open your saved roadmap in **My Learning** (`/my-learning`).
+5. Fetch per-topic **YouTube links**, generate **weekly explanations**, and mark topics complete as you study (green ticks appear for completed topics and weeks).
+6. Attempt weekly **MCQ tests**, review past attempts on **Tests** (`/dashboard-2`), and track progress on **Analytics** (`/dashboard-main`).
 
 ---
 
-# Installation Guide
+## Navigation Routes
 
-## Step 1 — Clone the Repository
+| Route | Description | Access |
+| --- | --- | --- |
+| `/` | Home landing page | Public |
+| `/global` | Global Roadmaps library (search & filters) | Public |
+| `/global/{id}` | Read-only Global roadmap syllabus preview | Public |
+| `/dashboard` | Redirects to `/global` | Public |
+| `/my-learning` | Saved personal roadmaps library | Public (guest prompt) / Auth |
+| `/generate-roadmap` | AI roadmap builder | Public view / Auth to generate |
+| `/roadmaps/{id}` | Personal roadmap detail, links, explanations, export | Auth |
+| `/dashboard-2` | Test logs and scores | Public view / Auth |
+| `/dashboard-main` | Analytics dashboard | Public view / Auth |
+| `/profile` | Profile and settings | Public view / Auth |
+
+---
+
+## Installation Guide
+
+### Prerequisites
+
+- **Java 25**
+- **PostgreSQL** (with a database named `roadmapdb`)
+- **Groq API Key**
+- **YouTube Data API v3 Key**
+
+### Step 1 — Clone the Repository
 
 ```bash
 git clone https://github.com/jainharsh24/SelfEdu-Hub.git
-```
-
-## Step 2 — Navigate to the Project
-
-```bash
 cd SelfEdu-Hub
 ```
 
-## Step 3 — Configure Database and API Keys
+### Step 2 — Create the PostgreSQL Database
 
-Open:
-
-```
-src/main/resources/application.properties
+```sql
+CREATE DATABASE roadmapdb;
 ```
 
-Configure your database:
+### Step 3 — Configure Environment Variables (`.env`)
 
-```
-spring.datasource.url=jdbc:postgresql://localhost:5432/roadmapdb
-spring.datasource.username=your_db_username
-spring.datasource.password=your_db_password
-```
+Create a `.env` file in the project root (automatically loaded at startup via `DotenvEnvironmentPostProcessor` in `META-INF/spring.factories` — do **not** commit `.env`):
 
-Configure your API keys:
-
-```
-groq.api-key=YOUR_GROQ_API_KEY
-youtube.api.key=YOUR_YOUTUBE_API_KEY
+```env
+DB_PASSWORD=your_postgres_password
+GROQ_API_KEY=your_groq_api_key
+YOUTUBE_API_KEY=your_youtube_api_key
 ```
 
-You can also place the keys in a local `.env` file if preferred.
+If your PostgreSQL username, host, or database name differs from the defaults (`postgres`, `localhost:5432`, `roadmapdb`), update them in `src/main/resources/application.properties`.
 
-## Step 4 — Run the Application
+### Step 4 — Run the Application
 
-Using Maven wrapper on Windows:
+On Windows:
 
-```bash
-mvnw.cmd spring-boot:run
+```powershell
+.\mvnw.cmd spring-boot:run
 ```
 
-or on macOS/Linux:
+On macOS / Linux:
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-## Step 5 — Open the Application
+On first startup, `GlobalRoadmapSeeder` automatically and idempotently seeds all **47 Global roadmaps** (14 3rd-year + 33 4th-year courses) into PostgreSQL without creating duplicates on subsequent restarts.
 
-Open in browser:
+### Step 5 — Open in Browser
 
 ```
 http://localhost:8080
